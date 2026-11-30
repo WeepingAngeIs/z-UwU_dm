@@ -42,6 +42,7 @@ public final class AfterglowProbe {
     private static boolean opened,started,running,finished;
     private static volatile Throwable serverError;
     private static long start,firstBench,lastBench;
+    private static int motionFrame;
     private static final ArrayList<Long> frameTimes=new ArrayList<>();
 
     public AfterglowProbe() throws Exception {
@@ -127,7 +128,7 @@ public final class AfterglowProbe {
             if(!running) {
                 if(++ticks<12) return;
                 apply(v);
-                start=System.nanoTime();firstBench=0;lastBench=0;frameTimes.clear();frames=0;running=true;
+                start=System.nanoTime();firstBench=0;lastBench=0;motionFrame=0;frameTimes.clear();frames=0;running=true;
                 System.out.println("AFTERGLOW SCENE "+v.name);
             }
         } catch(Throwable t) { fail(t); }
@@ -154,12 +155,27 @@ public final class AfterglowProbe {
             }
             for(int x=24;x<=40;x++) for(int z=36;z<=42;z++)
                 l.setBlock(new BlockPos(x,214,z),Blocks.POLISHED_ANDESITE.defaultBlockState(),2);
-            String[] blocks={"outdoor_camera","chest","home_void_cube","uwu_cube","keepsake_shelf"};
+            java.util.List<String> registry=new java.util.ArrayList<>();
+            for(var id:BuiltInRegistries.BLOCK.keySet())if(id.getNamespace().equals("anyastorage"))registry.add("block "+id);
+            for(var id:BuiltInRegistries.ITEM.keySet())if(id.getNamespace().equals("anyastorage"))registry.add("item "+id);
+            java.util.Collections.sort(registry);
+            try{Files.write(OUT.resolve("storage-registry.txt"),registry);}
+            catch(java.io.IOException ex){throw new java.io.UncheckedIOException(ex);}
+            String[] blocks={"outdoor_camera","chest","home_void_cube","uwu_cube","placed_backpack"};
             for(int i=0;i<blocks.length;i++){
                 var id=ResourceLocation.fromNamespaceAndPath("anyastorage",blocks[i]);
                 var block=BuiltInRegistries.BLOCK.get(id);
                 if(block==Blocks.AIR)throw new IllegalStateException("Missing Storage block "+id);
-                l.setBlock(new BlockPos(28+2*i,215,38),block.defaultBlockState(),3);
+                var pos=new BlockPos(28+2*i,215,38);
+                l.setBlock(pos,block.defaultBlockState(),3);
+                if(blocks[i].equals("placed_backpack")){
+                    var be=java.util.Objects.requireNonNull(l.getBlockEntity(pos));
+                    var bag=BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath("anyastorage","backpack"));
+                    var tag=new net.minecraft.nbt.CompoundTag();
+                    tag.put("Bag",new net.minecraft.world.item.ItemStack(bag).save(l.registryAccess()));
+                    be.loadWithComponents(tag,l.registryAccess());
+                    be.setChanged();l.sendBlockUpdated(pos,block.defaultBlockState(),block.defaultBlockState(),2);
+                }
             }
             var tablet=new net.minecraft.world.entity.decoration.ArmorStand(l,35,215,37.2);
             var item=BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath("anyastorage","cupid_tablet"));
@@ -226,6 +242,12 @@ public final class AfterglowProbe {
             Minecraft mc=Minecraft.getInstance();if(mc.screen!=null)return;
             View v=views.get(index);
             long now=System.nanoTime();
+            if(v.name.equals("rain-shore-motion") && motionFrame<8 && now-start>(1.0+motionFrame*.45)*1e9){
+                try(NativeImage shot=Screenshot.takeScreenshot(mc.getMainRenderTarget())){
+                    shot.writeToFile(OUT.resolve("shore-sequence-"+motionFrame+".png"));
+                }
+                motionFrame++;
+            }
             if(frames>3 && lastBench!=0)frameTimes.add(now-lastBench);
             lastBench=now;
             if(++frames<24 || now-start<5.0e9)return;
