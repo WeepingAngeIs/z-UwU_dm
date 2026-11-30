@@ -32,4 +32,4 @@ timeout --kill-after=30s 33m xvfb-run -a -s "-screen 0 $screen" bash gradlew --n
 grep -F 'UWU PACKAGED CANDIDATE PASS' build/afterglow/launch.log
 grep -F 'AFTERGLOW CLIENT FINISHED' build/afterglow/launch.log
 if grep -Ei 'AFTERGLOW CHECK FAILED|shader compilation failed|failed to create shader rendering pipeline|OutOfMemoryError' build/afterglow/launch.log; then exit 1; fi
-test "$(wc -l < build/afterglow/evidence/views.tsv)" = 13
+test "$(wc -l < build/afterglow/evidence/views.tsv)" = 19

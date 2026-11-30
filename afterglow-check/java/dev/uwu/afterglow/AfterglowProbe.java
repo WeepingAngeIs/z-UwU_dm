@@ -53,10 +53,10 @@ public final class AfterglowProbe {
                 views.add(new View("bench-"+round+"-"+quality,REACH,quality,0,90,180,14,true));
             }
         } else {
-            for(boolean rain:List.of(false,true)) for(String view:List.of("shore","distance")) {
+            for(boolean rain:List.of(false,true)) for(String view:List.of("shore","distance","equipment")) {
                 for(String version:List.of("before","low","default")) {
                     String name=(rain?"rain":"clear")+"-"+view+"-"+version;
-                    views.add(new View(name,Level.OVERWORLD,version.equals("low")?1:2,0,90,180,view.equals("shore")?23:5,rain));
+                    views.add(new View(name,Level.OVERWORLD,version.equals("low")?1:2,0,90,180,view.equals("shore")?23:view.equals("equipment")?30:5,rain));
                 }
             }
             views.add(new View("rain-shore-motion",Level.OVERWORLD,2,0,90,180,23,true));
@@ -145,6 +145,12 @@ public final class AfterglowProbe {
                     l.setBlock(new BlockPos(x,217,z),Blocks.SHROOMLIGHT.defaultBlockState(),2);
                 }
             }
+            var stand=new net.minecraft.world.entity.decoration.ArmorStand(l,32.5,214,28.9);
+            var weapon=BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath("uwudimension","vesper_scythe"));
+            if(weapon==net.minecraft.world.item.Items.AIR)throw new IllegalStateException("Missing Vesper Scythe");
+            stand.setYRot(15);stand.setNoGravity(true);
+            stand.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND,new net.minecraft.world.item.ItemStack(weapon));
+            l.addFreshEntity(stand);
             return;
         }
         if(!l.dimension().equals(REACH))return;
