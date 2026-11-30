@@ -17,6 +17,10 @@ mv build/afterglow/deps/sodium.jar "$game/mods/sodium-neoforge-0.8.13+mc1.21.1.j
 fetch 'https://cdn.modrinth.com/data/EltpO5cN/versions/ST5FHZnD/lootr-neoforge-1.21.1-1.11.38.125.jar' lootr 091878598fa5cb51cd304bf9324afe46420d328b6f77a9ba38acc15e26945e9e
 cp 'build/afterglow/dist/UwU Afterglow.zip' "$game/shaderpacks/"
 (cd "$game/shaderpacks" && sha256sum -c ../../dist/'UwU Afterglow.sha256')
+mapfile -t storage < <(find build/afterglow/storage -type f -name 'anya-storage-plus-0.3.0-beta.9-media.jar')
+test "${#storage[@]}" = 1
+printf '%s  %s\n' 58b4aba980731dffba707471b14c9b29a7524cd145421d33d4b992a18dfb43d0 "${storage[0]}" | sha256sum -c
+cp "${storage[0]}" "$game/mods/"
 mkdir -p build/afterglow/controlsrc
 git archive c0a1610baa9a7859ee752080cf7da4b402345ccd afterglow | tar -x -C build/afterglow/controlsrc
 python3 build/afterglow/controlsrc/afterglow/pack.py build/afterglow/baseline
@@ -32,4 +36,4 @@ timeout --kill-after=30s 33m xvfb-run -a -s "-screen 0 $screen" bash gradlew --n
 grep -F 'UWU PACKAGED CANDIDATE PASS' build/afterglow/launch.log
 grep -F 'AFTERGLOW CLIENT FINISHED' build/afterglow/launch.log
 if grep -Ei 'AFTERGLOW CHECK FAILED|shader compilation failed|failed to create shader rendering pipeline|OutOfMemoryError' build/afterglow/launch.log; then exit 1; fi
-test "$(wc -l < build/afterglow/evidence/views.tsv)" = 19
+test "$(wc -l < build/afterglow/evidence/views.tsv)" = 29

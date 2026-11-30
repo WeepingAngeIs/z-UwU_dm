@@ -44,7 +44,7 @@ def create(output_dir, compiler=None):
         data[name]=content
     dimensions=dict(re.findall(r'^dimension\.(\w+)\s*=\s*(\S+)\s*$',data["shaders/dimension.properties"].decode(),re.M))
     assert dimensions==EXPECTED_DIMS
-    assert sum(len(list((SHADERS/dim).glob("*.fsh"))) for dim in dimensions)==14
+    assert sum(len(list((SHADERS/dim).glob("*.fsh"))) for dim in dimensions)==16
     assert len({x for x in data if x.endswith(".png")})==6
     shaders_props=data["shaders/shaders.properties"].decode()
     for ref in re.findall(r'^customTexture\.\w+\s*=\s*(\S+)',shaders_props,re.M):

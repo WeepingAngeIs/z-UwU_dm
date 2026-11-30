@@ -32,19 +32,13 @@ jobs:
           name: UwU-Afterglow-shader-test
           path: build/afterglow/dist
           digest-mismatch: error
-      - if: inputs.nether_only
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
-        with: {artifact-ids: '14967403447', run-id: 45494994379, github-token: '${{ github.token }}', path: build/afterglow/dist, digest-mismatch: error}
-      - if: inputs.nether_only
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
-        with: {artifact-ids: '14967993764', run-id: 45494994379, github-token: '${{ github.token }}', path: build/afterglow/previous, digest-mismatch: error}
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
-        if: false
         with:
-          artifact-ids: '14961057991'
-          run-id: 45479381005
+          repository: WeepingAngeIs/zSortange
+          artifact-ids: '15274547045'
+          run-id: 46173351139
           github-token: ${{ github.token }}
-          path: build/afterglow/control
+          path: build/afterglow/storage
           digest-mismatch: error
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         with:

@@ -59,6 +59,13 @@ public final class AfterglowProbe {
                     views.add(new View(name,Level.OVERWORLD,version.equals("low")?1:2,0,90,180,view.equals("shore")?23:view.equals("equipment")?30:5,rain));
                 }
             }
+            for(boolean rain:List.of(false,true)) {
+                for(String preset:List.of("before","bare","default")){
+                    views.add(new View((rain?"rain":"clear")+"-storage-"+preset,Level.OVERWORLD,2,0,90,0,16,rain));
+                }
+                for(String preset:List.of("bare","default"))
+                    views.add(new View((rain?"rain":"clear")+"-gear-"+preset,Level.OVERWORLD,2,0,90,180,30,rain));
+            }
             views.add(new View("rain-shore-motion",Level.OVERWORLD,2,0,90,180,23,true));
         }
         NeoForge.EVENT_BUS.addListener(AfterglowProbe::tick);
@@ -138,17 +145,32 @@ public final class AfterglowProbe {
                 if(z<29 && z>17 && x>=25 && x<=38 && x!=32){
                     int depth=x<32?1:5;
                     for(int n=0;n<depth;n++)l.setBlock(new BlockPos(x,213-n,z),Blocks.WATER.defaultBlockState(),2);
-                    l.setBlock(new BlockPos(x,213-depth,z),Blocks.SAND.defaultBlockState(),2);
+                    l.setBlock(new BlockPos(x,213-depth,z),((z%4==0 || x%5==0)?Blocks.PRISMARINE:Blocks.CUT_SANDSTONE).defaultBlockState(),2);
                 }
                 if(z%8==0 && (x==23||x==40)){
                     for(int n=1;n<=3;n++)l.setBlock(new BlockPos(x,213+n,z),Blocks.STONE_BRICKS.defaultBlockState(),2);
                     l.setBlock(new BlockPos(x,217,z),Blocks.SHROOMLIGHT.defaultBlockState(),2);
                 }
             }
+            for(int x=24;x<=40;x++) for(int z=36;z<=42;z++)
+                l.setBlock(new BlockPos(x,214,z),Blocks.POLISHED_ANDESITE.defaultBlockState(),2);
+            String[] blocks={"outdoor_camera","chest","home_void_cube","uwu_cube","keepsake_shelf"};
+            for(int i=0;i<blocks.length;i++){
+                var id=ResourceLocation.fromNamespaceAndPath("anyastorage",blocks[i]);
+                var block=BuiltInRegistries.BLOCK.get(id);
+                if(block==Blocks.AIR)throw new IllegalStateException("Missing Storage block "+id);
+                l.setBlock(new BlockPos(28+2*i,215,38),block.defaultBlockState(),3);
+            }
+            var tablet=new net.minecraft.world.entity.decoration.ArmorStand(l,35,215,37.2);
+            var item=BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath("anyastorage","cupid_tablet"));
+            if(item==net.minecraft.world.item.Items.AIR)throw new IllegalStateException("Missing Storage tablet");
+            tablet.setYRot(180);tablet.setNoGravity(true);tablet.setShowArms(true);
+            tablet.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND,new net.minecraft.world.item.ItemStack(item));
+            l.addFreshEntity(tablet);
             var stand=new net.minecraft.world.entity.decoration.ArmorStand(l,32.5,214,28.9);
             var weapon=BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath("uwudimension","vesper_scythe"));
             if(weapon==net.minecraft.world.item.Items.AIR)throw new IllegalStateException("Missing Vesper Scythe");
-            stand.setYRot(15);stand.setNoGravity(true);
+            stand.setShowArms(true);stand.setYRot(15);stand.setNoGravity(true);
             stand.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND,new net.minecraft.world.item.ItemStack(weapon));
             l.addFreshEntity(stand);
             return;
@@ -171,7 +193,7 @@ public final class AfterglowProbe {
             case "overworld-previous" -> "Afterglow d227 diagnostic.zip";
             default -> v.name.endsWith("-before")?"Approved baseline.zip":PACK;
         };
-        String key=pack+"/"+v.quality+"/"+v.moon+"/"+v.liquid;
+        String key=v.name.endsWith("-bare")+"/"+pack+"/"+v.quality+"/"+v.moon+"/"+v.liquid;
         if(key.equals(optionsKey))return;
         optionsKey=key;
         var iris=iris();var cfg=iris.getMethod("getIrisConfig").invoke(null);
@@ -180,6 +202,7 @@ public final class AfterglowProbe {
         cfg.getClass().getMethod("save").invoke(cfg);
         if(v.quality!=0 && pack.equals(PACK)) {
             Properties p=new Properties();
+            p.setProperty("CUSTOM_FINISH",v.name.endsWith("-bare")?"0":"1");
             p.setProperty("REACH_MOON",Integer.toString(v.moon));
             p.setProperty("AFTERGLOW_QUALITY",Integer.toString(v.quality));
             p.setProperty("LIQUID_BRIGHTNESS",Integer.toString(v.liquid));
@@ -203,7 +226,10 @@ public final class AfterglowProbe {
             Minecraft mc=Minecraft.getInstance();if(mc.screen!=null)return;
             View v=views.get(index);
             long now=System.nanoTime();
+            if(frames>3 && lastBench!=0)frameTimes.add(now-lastBench);
+            lastBench=now;
             if(++frames<24 || now-start<5.0e9)return;
+            if(!BENCH) Files.write(OUT.resolve(v.name+".timings"),frameTimes.stream().map(String::valueOf).toList());
             if(BENCH) {
                 if(firstBench==0){firstBench=lastBench=now;return;}
                 frameTimes.add(now-lastBench);lastBench=now;

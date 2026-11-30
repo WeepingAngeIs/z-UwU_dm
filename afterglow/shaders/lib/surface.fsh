@@ -1,4 +1,5 @@
 #include "/lib/options.glsl"
+#include "/lib/finish.glsl"
 uniform sampler2D gtexture,lightmap;
 uniform float alphaTestRef, fogStart, fogEnd;
 uniform vec3 fogColor;
@@ -51,8 +52,22 @@ void main() {
 #endif
         float fresnel=pow(1.0-max(dot(bump,v),0.0),2.3);
         float reflectSky=smoothstep(-.14,.5,reflect(-v,bump).y);
-        lit=lit*(1.0-.23*coat)+(.05+skyColor)*coat*reflectSky*(.09+.65*fresnel);
+        float reflection=pow(max(dot(reflect(-v,bump),normalize(vec3(.36,.55,-.74))),0.0),8.0);
+        lit=lit*(1.0-.33*coat)+(.12+skyColor)*coat*reflectSky*(.10+.69*fresnel+.38*reflection);
     }
+#if CUSTOM_FINISH == 1
+    if(material==11502) {
+        float rim=pow(1.0-max(dot(n,v),0.0),2.0);
+        float bead=0.0;
+#if AFTERGLOW_QUALITY == 2
+        if(wet>.001 && eyeDepth<16.0){
+            vec2 surface=abs(n.y)>.6?world.xz:abs(n.x)>.6?world.zy:world.xy;
+            bead=length(ripples(mod(surface,4096.0)*2.5,frameTimeCounter));
+        }
+#endif
+        lit=storageFinish(lit,rim,wet,bead);
+    }
+#endif
     float fog=smoothstep(fogStart,max(fogEnd,fogStart+0.01),eyeDepth);
     outColor=vec4(mix(lit,fogColor,fog),albedo.a);
     float range=AFTERGLOW_QUALITY==1?10.0:14.0;
