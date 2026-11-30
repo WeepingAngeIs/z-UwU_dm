@@ -13,7 +13,7 @@ permissions:
   actions: read
 jobs:
   minecraft:
-    if: github.repository == 'WeepingAngeIs/z-UwU_dm' && github.ref == 'refs/heads/qa/uwu-afterglow-502d' && github.event.repository.private == false
+    if: github.repository == 'WeepingAngeIs/z-UwU_dm' && github.ref == 'refs/heads/prototype/afterglow-wet-weather' && github.event.repository.private == false
     runs-on: ubuntu-24.04
     timeout-minutes: 40
     env:
@@ -23,7 +23,7 @@ jobs:
       AFTERGLOW_END_ONLY: ${{ contains(github.event.head_commit.message, '[End sky only]') }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with: {persist-credentials: false}
+        with: {persist-credentials: false, fetch-depth: 0}
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
         with: {distribution: temurin, java-version: '21'}
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
@@ -39,7 +39,7 @@ jobs:
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         with: {artifact-ids: '14967993764', run-id: 45494994379, github-token: '${{ github.token }}', path: build/afterglow/previous, digest-mismatch: error}
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
-        if: inputs.benchmark == false
+        if: false
         with:
           artifact-ids: '14961057991'
           run-id: 45479381005

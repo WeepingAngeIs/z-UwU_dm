@@ -53,33 +53,13 @@ public final class AfterglowProbe {
                 views.add(new View("bench-"+round+"-"+quality,REACH,quality,0,90,180,14,true));
             }
         } else {
-            for(String label:List.of("0","off-repeat","neutral","previous","2"))
-                views.add(new View("overworld-"+label,Level.OVERWORLD,
-                    label.equals("0")||label.equals("off-repeat")?0:2,0,90,180,5,false));
-            for(int q:List.of(0,2)) views.add(new View("the_nether-"+q,Level.NETHER,q,0,90,180,5,false));
-            if(Boolean.parseBoolean(System.getenv("AFTERGLOW_NETHER_ONLY")))
-                views.add(new View("the_nether-off-repeat",Level.NETHER,0,0,90,180,5,false));
-            for(int q:List.of(0,2)) views.add(new View("overworld-night-"+q,Level.OVERWORLD,q,0,90,180,-48,false));
-            for(int q:List.of(0,2)) views.add(new View("overworld-rain-"+q,Level.OVERWORLD,q,0,90,180,4,true));
-            views.add(new View("end-off",Level.END,0,0,90,180,0,false));
-            views.add(new View("end-north",Level.END,2,0,90,180,0,false));
-            views.add(new View("end-north-later",Level.END,2,0,90,180,0,false));
-            for(int yaw:List.of(155,180,215))
-                for(int brightness:List.of(50,100))
-                    views.add(new View("end-pan-"+yaw+"-"+brightness,Level.END,2,0,90,yaw,0,false));
-            views.add(new View("end-south",Level.END,2,0,90,0,0,false));
-            views.add(new View("end-up",Level.END,2,0,90,180,-58,false));
-            views.add(new View("end-down",Level.END,2,0,90,180,55,false));
-            views.add(new View("end-off-return",Level.END,0,0,90,180,0,false));
-            views.add(new View("moon-off",REACH,0,0,90,180,-89,false));
-            for(int moon:List.of(0,1,2)) views.add(new View("moon-"+moon,REACH,2,moon,90,180,-89,false));
-            views.add(new View("moon-off-return",REACH,0,0,90,180,-89,false));
-            for(int b:List.of(100,55)) views.add(new View("liquids-"+b,REACH,2,0,b,180,18,false));
-            for(int q:List.of(0,1,2)) views.add(new View("rain-"+q,REACH,q,0,90,180,14,true));
-            if(Boolean.parseBoolean(System.getenv("AFTERGLOW_END_ONLY")))
-                views.removeIf(view->!view.dim.equals(Level.END));
-            if(Boolean.parseBoolean(System.getenv("AFTERGLOW_NETHER_ONLY")))
-                views.removeIf(view->!view.dim.equals(Level.NETHER));
+            for(boolean rain:List.of(false,true)) for(String view:List.of("shore","distance")) {
+                for(String version:List.of("before","low","default")) {
+                    String name=(rain?"rain":"clear")+"-"+view+"-"+version;
+                    views.add(new View(name,Level.OVERWORLD,version.equals("low")?1:2,0,90,180,view.equals("shore")?23:5,rain));
+                }
+            }
+            views.add(new View("rain-shore-motion",Level.OVERWORLD,2,0,90,180,23,true));
         }
         NeoForge.EVENT_BUS.addListener(AfterglowProbe::tick);
         NeoForge.EVENT_BUS.addListener(AfterglowProbe::beforeFrame);
@@ -151,6 +131,22 @@ public final class AfterglowProbe {
             for(int y=214;y<=220;y++) l.setBlock(new BlockPos(x,y,z),Blocks.AIR.defaultBlockState(),2);
             l.setBlock(new BlockPos(x,213,z),(l.dimension()==Level.END?Blocks.END_STONE:Blocks.SMOOTH_STONE).defaultBlockState(),2);
         }
+        if(l.dimension().equals(Level.OVERWORLD)){
+            for(int x=21;x<=45;x++)for(int z=-30;z<=35;z++){
+                var floor=x<29?Blocks.OAK_PLANKS:x>35?Blocks.COBBLESTONE:Blocks.STONE_BRICKS;
+                l.setBlock(new BlockPos(x,213,z),floor.defaultBlockState(),2);
+                if(z<29 && z>17 && x>=25 && x<=38 && x!=32){
+                    int depth=x<32?1:5;
+                    for(int n=0;n<depth;n++)l.setBlock(new BlockPos(x,213-n,z),Blocks.WATER.defaultBlockState(),2);
+                    l.setBlock(new BlockPos(x,213-depth,z),Blocks.SAND.defaultBlockState(),2);
+                }
+                if(z%8==0 && (x==23||x==40)){
+                    for(int n=1;n<=3;n++)l.setBlock(new BlockPos(x,213+n,z),Blocks.STONE_BRICKS.defaultBlockState(),2);
+                    l.setBlock(new BlockPos(x,217,z),Blocks.SHROOMLIGHT.defaultBlockState(),2);
+                }
+            }
+            return;
+        }
         if(!l.dimension().equals(REACH))return;
         for(int x=27;x<=37;x++)for(int z=22;z<=26;z++) {
             if(x==32)continue;
@@ -167,7 +163,7 @@ public final class AfterglowProbe {
         String pack=switch(v.name) {
             case "overworld-neutral" -> "Neutral Iris control";
             case "overworld-previous" -> "Afterglow d227 diagnostic.zip";
-            default -> PACK;
+            default -> v.name.endsWith("-before")?"Approved baseline.zip":PACK;
         };
         String key=pack+"/"+v.quality+"/"+v.moon+"/"+v.liquid;
         if(key.equals(optionsKey))return;
@@ -201,7 +197,7 @@ public final class AfterglowProbe {
             Minecraft mc=Minecraft.getInstance();if(mc.screen!=null)return;
             View v=views.get(index);
             long now=System.nanoTime();
-            if(++frames<12 || now-start<(BENCH?5.0:2.2)*1e9)return;
+            if(++frames<24 || now-start<5.0e9)return;
             if(BENCH) {
                 if(firstBench==0){firstBench=lastBench=now;return;}
                 frameTimes.add(now-lastBench);lastBench=now;

@@ -3,7 +3,9 @@
 #include "/lib/options.glsl"
 in vec2 uv;
 layout(location=0) out vec4 outColor;
-uniform sampler2D colortex0,colortex1,depthtex0;
+uniform sampler2D colortex0,colortex1,colortex2,depthtex0,depthtex1;
+const bool colortex2Clear=true;
+const vec4 colortex2ClearColor=vec4(0.0,0.0,0.0,0.0);
 uniform float near,far,viewWidth,viewHeight,rainStrength;
 uniform vec3 fogColor;
 #if REACH_MOON != 0
@@ -38,6 +40,22 @@ void main() {
         }
     }
 #endif
+    vec4 water=texture(colortex2,uv);
+    if(water.a>.98) {
+        float d=zMeters(texture(depthtex0,uv).r);
+        float path=max(0.0,zMeters(texture(depthtex1,uv).r)-d);
+#if AFTERGLOW_QUALITY == 2
+        vec2 shifted=clamp(uv+(water.rg-.5)*vec2(viewHeight/viewWidth,1.0)*.013,0.0,1.0);
+        if(texture(colortex2,shifted).a>.98 && abs(zMeters(texture(depthtex0,shifted).r)-d)<.45)
+            outColor.rgb=texture(colortex0,shifted).rgb;
+#endif
+        float absorb=1.0-exp(-min(path,25.0)*.16);
+        outColor.rgb=mix(outColor.rgb,vec3(.045,.20,.22)*float(LIQUID_BRIGHTNESS)/100.0,.66*absorb);
+    }
+    if(rainStrength>.001 && texture(depthtex0,uv).r<1.0) {
+        float farMist=smoothstep(18.0,74.0,zMeters(texture(depthtex0,uv).r));
+        outColor.rgb=mix(outColor.rgb,fogColor,farMist*rainStrength*.24);
+    }
     vec2 screen=uv-0.5;
     float aspect=viewWidth/viewHeight;
     float center=length(screen*vec2(aspect,1.0));
