@@ -26,6 +26,12 @@ public final class People {
     public static final DeferredHolder<SoundEvent, SoundEvent> DUSK_VOICE = voice("dusk_voice");
     public static final DeferredHolder<SoundEvent, SoundEvent> PETAL_HURT = voice("petal_hurt");
     public static final DeferredHolder<SoundEvent, SoundEvent> DUSK_HURT = voice("dusk_hurt");
+    public static final DeferredHolder<SoundEvent, SoundEvent> PETAL_ZOMBIE_AMBIENT = voice("petal_zombie_ambient");
+    public static final DeferredHolder<SoundEvent, SoundEvent> PETAL_ZOMBIE_HURT = voice("petal_zombie_hurt");
+    public static final DeferredHolder<SoundEvent, SoundEvent> PETAL_ZOMBIE_DEATH = voice("petal_zombie_death");
+    public static final DeferredHolder<SoundEvent, SoundEvent> DUSK_ZOMBIE_AMBIENT = voice("dusk_zombie_ambient");
+    public static final DeferredHolder<SoundEvent, SoundEvent> DUSK_ZOMBIE_HURT = voice("dusk_zombie_hurt");
+    public static final DeferredHolder<SoundEvent, SoundEvent> DUSK_ZOMBIE_DEATH = voice("dusk_zombie_death");
 
     public static final DeferredHolder<EntityType<?>,EntityType<BlossomWarden>> BLOSSOM_WARDEN =
             TYPES.register("blossom_warden", () -> EntityType.Builder.<BlossomWarden>of(BlossomWarden::new, MobCategory.CREATURE)

@@ -567,5 +567,11 @@
   "advancements.uwudimension.activities.pantry/chowder.title": "Soup There It Is",
   "advancements.uwudimension.activities.pantry/chowder.description": "Finish a bowl of Moonlit Potato Chowder.",
   "advancements.uwudimension.activities.pantry/wrap.title": "Lettuce Take a Break",
-  "advancements.uwudimension.activities.pantry/wrap.description": "Eat a Dewleaf Picnic Wrap."
+  "advancements.uwudimension.activities.pantry/wrap.description": "Eat a Dewleaf Picnic Wrap.",
+  "subtitles.uwudimension.petal_zombie_ambient": "Undead Petal Keeper chirrs",
+  "subtitles.uwudimension.petal_zombie_hurt": "Undead Petal Keeper yelps",
+  "subtitles.uwudimension.petal_zombie_death": "Undead Petal Keeper falls silent",
+  "subtitles.uwudimension.dusk_zombie_ambient": "Undead Dusk Keeper murmurs",
+  "subtitles.uwudimension.dusk_zombie_hurt": "Undead Dusk Keeper groans in pain",
+  "subtitles.uwudimension.dusk_zombie_death": "Undead Dusk Keeper falls silent"
 }

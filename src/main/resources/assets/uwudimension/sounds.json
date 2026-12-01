@@ -99,5 +99,43 @@
         "attenuation_distance": 16
       }
     ]
+  },
+  "petal_zombie_ambient": {
+    "subtitle": "subtitles.uwudimension.petal_zombie_ambient",
+    "sounds": [
+      "uwudimension:keeper_undead/petal_ambient_1",
+      "uwudimension:keeper_undead/petal_ambient_2"
+    ]
+  },
+  "petal_zombie_hurt": {
+    "subtitle": "subtitles.uwudimension.petal_zombie_hurt",
+    "sounds": [
+      "uwudimension:keeper_undead/petal_hurt"
+    ]
+  },
+  "petal_zombie_death": {
+    "subtitle": "subtitles.uwudimension.petal_zombie_death",
+    "sounds": [
+      "uwudimension:keeper_undead/petal_death"
+    ]
+  },
+  "dusk_zombie_ambient": {
+    "subtitle": "subtitles.uwudimension.dusk_zombie_ambient",
+    "sounds": [
+      "uwudimension:keeper_undead/dusk_ambient_1",
+      "uwudimension:keeper_undead/dusk_ambient_2"
+    ]
+  },
+  "dusk_zombie_hurt": {
+    "subtitle": "subtitles.uwudimension.dusk_zombie_hurt",
+    "sounds": [
+      "uwudimension:keeper_undead/dusk_hurt"
+    ]
+  },
+  "dusk_zombie_death": {
+    "subtitle": "subtitles.uwudimension.dusk_zombie_death",
+    "sounds": [
+      "uwudimension:keeper_undead/dusk_death"
+    ]
   }
 }
