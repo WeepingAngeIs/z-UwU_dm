@@ -1,0 +1,7 @@
+modLoader="javafml"
+loaderVersion="[4,)"
+license="All Rights Reserved"
+[[mods]]
+modId="uwu_keeper_voice_check"
+version="1"
+displayName="Hosted undead Keeper listening room"

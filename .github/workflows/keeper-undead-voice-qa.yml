@@ -1,0 +1,40 @@
+name: Undead Keeper audible comparison
+on:
+  push:
+    branches: ['qa/keeper-voice-playback']
+permissions:
+  contents: read
+jobs:
+  playback:
+    if: github.repository == 'WeepingAngeIs/z-UwU_dm' && github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with: { persist-credentials: false }
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
+        with: { distribution: temurin, java-version: '21' }
+      - name: Build the isolated candidate and set up the listening room
+        run: |
+          bash weapon-release/bootstrap.sh
+          bash gradlew --no-daemon --max-workers=2 jar
+          jar=$(realpath build/libs/*.jar)
+          echo "UWU_JAR=$jar" >> "$GITHUB_ENV"
+          echo "UWU_EXPECTED_JAR_SHA256=$(sha256sum "$jar" | cut -d' ' -f1)" >> "$GITHUB_ENV"
+          sudo apt-get update -qq
+          sudo apt-get install -y xvfb xauth libgl1-mesa-dri libopenal1 pulseaudio pulseaudio-utils ffmpeg python3-numpy python3-scipy
+      - name: Record and verify native playback for damage, death and idle
+        run: |
+          /usr/bin/python3 -c 'import scipy,numpy'
+          export PATH="/usr/bin:$PATH"
+          export PATH="$JAVA_HOME/bin:$PATH"
+          bash keeper-voice-check/run.sh
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: Keeper-voice-evidence
+          path: |
+            build/voices/client.log
+            build/voices/evidence/host/
+          retention-days: 5
+          if-no-files-found: warn
