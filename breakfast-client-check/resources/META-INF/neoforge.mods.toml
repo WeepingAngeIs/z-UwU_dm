@@ -1,0 +1,9 @@
+modLoader="javafml"
+loaderVersion="[4,)"
+license="All Rights Reserved"
+[[mods]]
+modId="uwu_breakfast_client"
+version="1"
+displayName="Disposable breakfast client"
+[[mixins]]
+config="breakfast-room.json"
