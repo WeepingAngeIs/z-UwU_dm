@@ -190,24 +190,24 @@ public final class BreakfastRoom {
             }
         }catch(Throwable t){fail(t);}
     }
-    private static void aim(Minecraft mc){
+    private void aim(Minecraft mc){
         Vec3 d=Vec3.atLowerCornerOf(toaster).add(.5,.34,.5).subtract(mc.player.getEyePosition());
         float y=(float)Math.toDegrees(Math.atan2(-d.x,d.z)),x=(float)-Math.toDegrees(Math.atan2(d.y,d.horizontalDistance()));
         mc.player.setYRot(y);mc.player.yRotO=y;mc.player.setXRot(x);mc.player.xRotO=x;
     }
-    private static void click(Minecraft mc){
+    private void click(Minecraft mc){
         check(mc.hitResult instanceof BlockHitResult h && h.getType()==HitResult.Type.BLOCK && h.getBlockPos().equals(toaster),"native crosshair ray");
         mc.gameMode.useItemOn(mc.player,InteractionHand.MAIN_HAND,(BlockHitResult)mc.hitResult);
     }
-    private static boolean armed(ServerLevel l){
+    private boolean armed(ServerLevel l){
         var be=l.getBlockEntity(toaster);
         check(be!=null && BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(be.getType()).equals(id("baker_toaster")),"baker block entity");
         return be.saveWithFullMetadata(l.registryAccess()).hasUUID("UwUGeneratedToast");
     }
-    private static List<ItemEntity> loaves(ServerLevel l){
+    private List<ItemEntity> loaves(ServerLevel l){
         return l.getEntitiesOfClass(ItemEntity.class,new AABB(toaster).inflate(5),i->i.getItem().is(BuiltInRegistries.ITEM.get(id("uwu_bread"))));
     }
-    private static BlockPos findStand(ServerLevel l){
+    private BlockPos findStand(ServerLevel l){
         var spots=new ArrayList<BlockPos>();var mid=toaster.below();
         for(var b:BlockPos.betweenClosed(mid.offset(-3,0,-3),mid.offset(3,0,3))){
             Vec3 v=Vec3.atBottomCenterOf(b);double d=v.distanceToSqr(Vec3.atCenterOf(toaster));
