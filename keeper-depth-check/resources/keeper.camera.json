@@ -1,0 +1,1 @@
+{"required":true,"minVersion":"0.8","package":"dev.uwu.weaponcheck.mixin","compatibilityLevel":"JAVA_21","client":["KeeperCamera"],"injectors":{"defaultRequire":1}}

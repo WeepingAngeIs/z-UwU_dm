@@ -1,0 +1,42 @@
+name: Keeper neckline and hat diagnosis
+on:
+  push:
+    branches: ['qa/keeper-depth-c71c9afe']
+permissions:
+  contents: read
+jobs:
+  pictures:
+    if: github.repository == 'WeepingAngeIs/z-UwU_dm' && github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 44
+    env:
+      UWU_EXPECTED_JAR_SHA256: 2384b5e7edc6e2f992c851f0b4b5a82a5581e6dbe502c5d522d973302252c83f
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with: {persist-credentials: false}
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
+        with: {distribution: temurin, java-version: '21'}
+      - name: Reproduce and authenticate the installed product bytes
+        run: |
+          bash weapon-release/bootstrap.sh
+          bash gradlew --no-daemon --max-workers=2 jar
+          product=$(realpath build/libs/*.jar)
+          printf '%s  %s\n' "$UWU_EXPECTED_JAR_SHA256" "$product" | sha256sum --check
+          echo "UWU_JAR=$product" >> "$GITHUB_ENV"
+      - name: Capture the neck and hats in an isolated native client
+        run: |
+          if ! command -v xvfb-run >/dev/null || ! command -v xauth >/dev/null || ! dpkg-query -W libgl1-mesa-dri libopenal1 >/dev/null 2>&1; then
+            sudo apt-get update -qq
+            sudo apt-get install -y xvfb xauth libgl1-mesa-dri libopenal1
+          fi
+          bash keeper-depth-check/run.sh
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: Keeper-native-captures
+          path: |
+            build/keepers/evidence/
+            build/keepers/client.log
+            build/keepers/host/crash-reports/
+          retention-days: 7
+          if-no-files-found: warn
