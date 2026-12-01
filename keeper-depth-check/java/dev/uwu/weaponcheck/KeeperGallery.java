@@ -73,7 +73,7 @@ public final class KeeperGallery {
             for(int a=0;a<4;a++)shots.add(new Shot("play"+pose+"_"+a,a*62,3.45,1.61,1.41,pitch,0));
         }
         for(int a=0;a<9;a++)shots.add(new Shot("lift"+a,18+a*1.4,1.65,1.57,1.41,-4*a,0));
-        if(Set.of("none","armorer","shepherd","fletcher").contains(job())){
+        if(!"afterglow".equals(System.getenv("KEEPER_SHADER")) && Set.of("none","armorer","shepherd","fletcher").contains(job())){
             for(int a=0;a<5;a++)for(int mask:new int[]{0,1,2,0}){
                 var angle=new double[]{0,28,69,115,174}[a];
                 boolean hat=job().equals("fletcher");
@@ -142,6 +142,13 @@ public final class KeeperGallery {
         var mc=Minecraft.getInstance();
         if(mc.screen!=null||camera.eye.distanceToSqr(mc.gameRenderer.getMainCamera().getPosition())>.00001)return;
         try{
+            if(frame==0 && "afterglow".equals(System.getenv("KEEPER_SHADER"))){
+                var iris=Class.forName("net.irisshaders.iris.Iris");
+                var manager=iris.getMethod("getPipelineManager").invoke(null);
+                var pipe=manager.getClass().getMethod("getPipelineNullable").invoke(manager);
+                if(!(Boolean)iris.getMethod("isPackInUseQuick").invoke(null) || pipe==null
+                    || !pipe.getClass().getName().contains("IrisRenderingPipeline"))throw new AssertionError("Shader fallback");
+            }
             String expected="uwudimension:textures/entity/"+side()+"_keeper"+(job().equals("none")?"":"/"+job())+".png";
             if(!expected.equals(texture))throw new AssertionError(texture+" vs "+expected);
             if(Math.abs(modelPitch-current.pitch)>.2)throw new AssertionError("pitch "+modelPitch+" vs "+current.pitch);
