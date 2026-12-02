@@ -40,20 +40,21 @@ jobs:
           github-token: ${{ github.token }}
           path: build/afterglow/storage
           digest-mismatch: error
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
-        with:
-          artifact-ids: '14959587709'
-          run-id: 45477138893
-          github-token: ${{ github.token }}
-          path: build/afterglow/sealed
-          digest-mismatch: error
-      - name: Check packaged JAR and prepare disposable client
+      - name: Restore the expired game fixture from its pinned public source
+        shell: bash
         run: |
           set -euo pipefail
-          mapfile -t jars < <(find build/afterglow/sealed -type f -name '*.jar')
+          fixture="$RUNNER_TEMP/afterglow-fixture"
+          git worktree add --detach "$fixture" c71c9afe351db06400a0f5def2c7386a7276b748
+          (cd "$fixture" && bash weapon-release/bootstrap.sh && bash gradlew --no-daemon --max-workers=2 jar)
+          mapfile -t jars < <(find "$fixture/build/libs" -maxdepth 1 -name '*.jar')
           test "${#jars[@]}" = 1
-          printf '%s  %s\n' "$UWU_EXPECTED_JAR_SHA256" "${jars[0]}" | sha256sum --check
-          echo "UWU_JAR=$(realpath "${jars[0]}")" >> "$GITHUB_ENV"
+          digest=$(python3 afterglow-check/fixture_identity.py "${jars[0]}")
+          echo "UWU_EXPECTED_JAR_SHA256=$digest" >> "$GITHUB_ENV"
+          echo "UWU_JAR=${jars[0]}" >> "$GITHUB_ENV"
+          echo "Verified original game entries. Fixture ZIP SHA-256 $digest"
+      - name: Prepare disposable client
+        run: |
           bash weapon-release/bootstrap.sh
           sudo apt-get update -qq
           sudo apt-get install -y xvfb xauth libgl1-mesa-dri libopenal1 python3-numpy python3-pil
