@@ -1,4 +1,7 @@
 #include "/lib/options.glsl"
+#ifdef AFTERGLOW_OVERWORLD
+#include "/lib/weather_receiver.glsl"
+#endif
 #include "/lib/finish.glsl"
 uniform sampler2D gtexture,lightmap;
 uniform int currentRenderedItemId,blockEntityId;
@@ -8,6 +11,9 @@ uniform vec4 entityColor;
 in vec2 uv,lightUV;
 in vec4 tint;
 in vec3 eye,normal;
+#ifdef AFTERGLOW_OVERWORLD
+in vec3 gearWorld,gearNormal;
+#endif
 layout(location=0) out vec4 color;
 void main(){
     vec4 texel=texture(gtexture,uv)*tint;
@@ -21,6 +27,9 @@ void main(){
 #endif
     if(storage || (currentRenderedItemId==11501 && rainStrength>0.001)){
         float wet=rainStrength*smoothstep(.68,.96,lightUV.y);
+#ifdef AFTERGLOW_OVERWORLD
+        wet*=openSky(smoothstep(.68,.96,lightUV.y));
+#endif
         float rim=pow(1.0-abs(dot(normalize(normal),normalize(-eye))),2.0);
         float bead=0.0;
 #if AFTERGLOW_QUALITY == 2
@@ -29,6 +38,9 @@ void main(){
         float age=fract(frameTimeCounter*.43+hash);
         float spot=length(fract(cell)-vec2(.5,.35+.22*age));
         bead=(1.0-smoothstep(.055,.16,spot))*smoothstep(.74,.90,hash)*sin(age*3.14159);
+#endif
+#ifdef AFTERGLOW_OVERWORLD
+        if(wet>.001)lit+=vec3(.16,.21,.25)*wet*runoff(gearWorld,normalize(gearNormal),length(eye),frameTimeCounter);
 #endif
         if(storage)lit=storageFinish(lit,rim,wet,bead);
         else lit=lit*(1.0-.08*wet)+(.15+skyColor)*wet*(.09*rim+.12*bead);

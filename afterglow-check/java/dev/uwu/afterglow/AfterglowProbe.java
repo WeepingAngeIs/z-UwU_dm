@@ -54,20 +54,19 @@ public final class AfterglowProbe {
                 views.add(new View("bench-"+round+"-"+quality,REACH,quality,0,90,180,14,true));
             }
         } else {
-            for(boolean rain:List.of(false,true)) for(String view:List.of("shore","distance","equipment")) {
-                for(String version:List.of("before","low","default")) {
-                    String name=(rain?"rain":"clear")+"-"+view+"-"+version;
-                    views.add(new View(name,Level.OVERWORLD,version.equals("low")?1:2,0,90,180,view.equals("shore")?23:view.equals("equipment")?30:5,rain));
+            for(boolean rain:List.of(false,true)) for(String scene:List.of("shore","distance","wall","storage")){
+                for(String version:List.of("before","low","default")){
+                    float yaw=scene.equals("wall")?-90:scene.equals("storage")?0:180;
+                    float pitch=switch(scene){case "shore"->23; case "storage"->16; case "wall"->4; default->5;};
+                    views.add(new View((rain?"rain":"clear")+"-"+scene+"-"+version,Level.OVERWORLD,
+                        version.equals("low")?1:2,0,90,yaw,pitch,rain));
                 }
             }
-            for(boolean rain:List.of(false,true)) {
-                for(String preset:List.of("before","bare","default")){
-                    views.add(new View((rain?"rain":"clear")+"-storage-"+preset,Level.OVERWORLD,2,0,90,0,16,rain));
-                }
-                for(String preset:List.of("bare","default"))
-                    views.add(new View((rain?"rain":"clear")+"-gear-"+preset,Level.OVERWORLD,2,0,90,180,30,rain));
+            for(String scene:List.of("wall","shore"))for(String version:List.of("before","default")){
+                views.add(new View("motion-"+scene+"-"+version, Level.OVERWORLD,2,0,90,scene.equals("wall")?-90:180,scene.equals("wall")?4:23,true));
             }
-            views.add(new View("rain-shore-motion",Level.OVERWORLD,2,0,90,180,23,true));
+            for(String preset:List.of("before","default"))
+                views.add(new View("clear-hud-"+preset,Level.OVERWORLD,2,0,90,180,5,false));
         }
         NeoForge.EVENT_BUS.addListener(AfterglowProbe::tick);
         NeoForge.EVENT_BUS.addListener(AfterglowProbe::beforeFrame);
@@ -121,7 +120,7 @@ public final class AfterglowProbe {
                 });
             }
             if(!ready || mc.screen!=null || !mc.level.dimension().equals(v.dim) || mc.player.distanceToSqr(32.5,216,32.5)>0.02) return;
-            mc.options.hideGui=true;
+            mc.options.hideGui=!v.name.contains("-hud-");
             mc.options.gamma().set(v.name.startsWith("end-pan-") && v.name.endsWith("-100")?1.0:0.5);
             mc.player.setDeltaMovement(Vec3.ZERO);
             mc.level.setRainLevel(v.rain?1f:0f);
@@ -153,6 +152,11 @@ public final class AfterglowProbe {
                     l.setBlock(new BlockPos(x,217,z),Blocks.SHROOMLIGHT.defaultBlockState(),2);
                 }
             }
+            // Two sections of one west-facing wall. The right section sits below a solid roof.
+            for(int z=26;z<=39;z++)for(int y=214;y<=220;y++)
+                l.setBlock(new BlockPos(40,y,z),Blocks.STONE_BRICKS.defaultBlockState(),2);
+            for(int x=35;x<=41;x++)for(int z=34;z<=41;z++)
+                l.setBlock(new BlockPos(x,221,z),Blocks.SMOOTH_STONE.defaultBlockState(),2);
             for(int x=24;x<=40;x++) for(int z=36;z<=42;z++)
                 l.setBlock(new BlockPos(x,214,z),Blocks.POLISHED_ANDESITE.defaultBlockState(),2);
             java.util.List<String> registry=new java.util.ArrayList<>();
@@ -242,15 +246,15 @@ public final class AfterglowProbe {
             Minecraft mc=Minecraft.getInstance();if(mc.screen!=null)return;
             View v=views.get(index);
             long now=System.nanoTime();
-            if(v.name.equals("rain-shore-motion") && motionFrame<8 && now-start>(1.0+motionFrame*.45)*1e9){
+            if(v.name.startsWith("motion-") && motionFrame<22 && now-start>(1.0+motionFrame*.14)*1e9){
                 try(NativeImage shot=Screenshot.takeScreenshot(mc.getMainRenderTarget())){
-                    shot.writeToFile(OUT.resolve("shore-sequence-"+motionFrame+".png"));
+                    shot.writeToFile(OUT.resolve(v.name+"-frame-"+motionFrame+".png"));
                 }
                 motionFrame++;
             }
-            if(frames>3 && lastBench!=0)frameTimes.add(now-lastBench);
+            if(now-start>2.0e9 && lastBench!=0)frameTimes.add(now-lastBench);
             lastBench=now;
-            if(++frames<24 || now-start<5.0e9)return;
+            if(++frames<24 || now-start<8.0e9)return;
             if(!BENCH) Files.write(OUT.resolve(v.name+".timings"),frameTimes.stream().map(String::valueOf).toList());
             if(BENCH) {
                 if(firstBench==0){firstBench=lastBench=now;return;}

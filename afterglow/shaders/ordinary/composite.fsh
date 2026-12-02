@@ -7,7 +7,8 @@ uniform sampler2D colortex0,colortex1,colortex2,depthtex0,depthtex1;
 const bool colortex2Clear=true;
 const vec4 colortex2ClearColor=vec4(0.0,0.0,0.0,0.0);
 uniform float near,far,viewWidth,viewHeight,rainStrength;
-uniform vec3 fogColor;
+uniform vec3 fogColor,sunPosition;
+uniform mat4 gbufferModelViewInverse;
 #if 0
 uniform sampler2D petalMoon,duskMoon;
 uniform vec3 moonPosition;
@@ -52,33 +53,24 @@ void main() {
         float absorb=1.0-exp(-min(path,25.0)*.16);
         outColor.rgb=mix(outColor.rgb,vec3(.045,.20,.22)*float(LIQUID_BRIGHTNESS)/100.0,.66*absorb);
     }
-    if(rainStrength>.001 && texture(depthtex0,uv).r<1.0) {
-        float farMist=smoothstep(18.0,74.0,zMeters(texture(depthtex0,uv).r));
-        outColor.rgb=mix(outColor.rgb,fogColor,farMist*rainStrength*.24);
-    }
-    vec2 screen=uv-0.5;
-    float aspect=viewWidth/viewHeight;
-    float center=length(screen*vec2(aspect,1.0));
-    if(center<=0.045) return;
     float depth=texture(depthtex0,uv).r;
-    float z=zMeters(depth);
-    float edge=smoothstep(0.58,0.96,2.0*max(abs(screen.x),abs(screen.y)));
-    if(depth<1.0 && edge>0.0 && z>24.0) {
-        vec2 stepUV=vec2(1.0/viewWidth,1.0/viewHeight)*float(AFTERGLOW_QUALITY);
-        float left=zMeters(texture(depthtex0,uv-vec2(stepUV.x,0.0)).r);
-        float right=zMeters(texture(depthtex0,uv+vec2(stepUV.x,0.0)).r);
-        float coverage=1.0-smoothstep(0.5,2.0,max(abs(z-left),abs(z-right)));
-        outColor.rgb=mix(base.rgb,fogColor,(AFTERGLOW_QUALITY==1?0.08:0.14)*edge*coverage*smoothstep(24.0,60.0,z));
+    float meters=zMeters(depth);
+    float day=smoothstep(-.04,.22,(mat3(gbufferModelViewInverse)*normalize(sunPosition)).y);
+    if(depth<1.0){
+        float haze=smoothstep(13.0,68.0,meters);
+        vec3 air=mix(fogColor*vec3(1.02,1.0,.98),fogColor,rainStrength);
+        outColor.rgb=mix(outColor.rgb,air,haze*mix(.16*day,.29,rainStrength));
     }
-    if(rainStrength<=0.001) return;
+    float center=length((uv-.5)*vec2(viewWidth/viewHeight,1.0));
+    if(center<=.045)return;
     float level=max(1.0,log2(viewHeight*(AFTERGLOW_QUALITY==1?0.025:0.045)));
     vec2 spread=vec2(0.0008,-0.0025);
     vec4 cloud=textureLod(colortex1,uv+spread,level);
 #if AFTERGLOW_QUALITY == 2
     cloud=mix(cloud,textureLod(colortex1,uv-spread,level-0.8),0.35);
 #endif
-    if(cloud.a<0.001 || z+1.0<20.0*cloud.b/cloud.a) return;
+    if(cloud.a<0.001 || meters+1.0<20.0*cloud.b/cloud.a) return;
     float outside=1.0-clamp(textureLod(colortex1,uv,0.0).a,0.0,1.0);
     vec3 halo=cloud.r*vec3(1.0,0.78,0.74)+cloud.g*vec3(0.48,0.81,1.0);
-    outColor.rgb+=(1.0-outColor.rgb)*min(halo,vec3(0.34))*outside*rainStrength*smoothstep(0.045,0.085,center);
+    outColor.rgb+=(1.0-outColor.rgb)*min(halo,vec3(0.34))*outside*mix(.26*day,1.0,rainStrength)*smoothstep(0.045,0.085,center);
 }

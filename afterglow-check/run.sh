@@ -22,9 +22,9 @@ test "${#storage[@]}" = 1
 printf '%s  %s\n' 58b4aba980731dffba707471b14c9b29a7524cd145421d33d4b992a18dfb43d0 "${storage[0]}" | sha256sum -c
 cp "${storage[0]}" "$game/mods/"
 mkdir -p build/afterglow/controlsrc
-git archive c0a1610baa9a7859ee752080cf7da4b402345ccd afterglow | tar -x -C build/afterglow/controlsrc
+git archive 58540d673f1386994dc70fe3760ff624544b38b3 afterglow | tar -x -C build/afterglow/controlsrc
 python3 build/afterglow/controlsrc/afterglow/pack.py build/afterglow/baseline
-printf '%s  %s\n' 6a1d871c75ff62f1f70127f102f4df7cf2be1325343596d5434e9308c85dacb0 'build/afterglow/baseline/UwU Afterglow.zip' | sha256sum -c
+printf '%s  %s\n' 28e58166c9fc7df5dbf29ea5d7f19c4b500224b160a2ef9c662c76fa46569b82 'build/afterglow/baseline/UwU Afterglow.zip' | sha256sum -c
 cp 'build/afterglow/baseline/UwU Afterglow.zip' "$game/shaderpacks/Approved baseline.zip"
 printf 'enableShaders=false\nshaderPack=UwU Afterglow.zip\n' > "$game/config/iris.properties"
 printf 'earlyWindowControl = false\n' > "$game/config/fml.toml"
@@ -36,4 +36,4 @@ timeout --kill-after=30s 33m xvfb-run -a -s "-screen 0 $screen" bash gradlew --n
 grep -F 'UWU PACKAGED CANDIDATE PASS' build/afterglow/launch.log
 grep -F 'AFTERGLOW CLIENT FINISHED' build/afterglow/launch.log
 if grep -Ei 'AFTERGLOW CHECK FAILED|shader compilation failed|failed to create shader rendering pipeline|OutOfMemoryError' build/afterglow/launch.log; then exit 1; fi
-test "$(wc -l < build/afterglow/evidence/views.tsv)" = 29
+test "$(wc -l < build/afterglow/evidence/views.tsv)" = 30
